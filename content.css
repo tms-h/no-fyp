@@ -1,0 +1,262 @@
+/* ===== Overlay that replaces blocked feeds ===== */
+
+html[data-nofyp-blocked],
+html[data-nofyp-blocked] body {
+  overflow: hidden !important;
+}
+
+#nofyp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #0f0f10;
+  color: #e8e8ea;
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#nofyp-overlay .nofyp-box {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+}
+
+#nofyp-overlay .nofyp-title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+#nofyp-overlay .nofyp-sub {
+  margin-top: 6px;
+  color: #9a9aa2;
+}
+
+#nofyp-overlay .nofyp-search {
+  margin: 28px 0 20px;
+}
+
+#nofyp-overlay input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid #2c2c31;
+  border-radius: 999px;
+  outline: none;
+  background: #18181b;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+#nofyp-overlay input:focus {
+  border-color: #6b6b75;
+}
+
+#nofyp-overlay .nofyp-sub + .nofyp-links {
+  margin-top: 24px;
+}
+
+#nofyp-overlay .nofyp-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+#nofyp-overlay .nofyp-links a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #1d1d21;
+  color: #c8c8ce;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+#nofyp-overlay .nofyp-links a:hover {
+  background: #2a2a30;
+  color: #fff;
+}
+
+/* ===== YouTube ===== */
+
+/* Home feed (overlay covers it, this stops it loading thumbnails behind) */
+html[data-nofyp-yt_home] ytd-browse[page-subtype="home"] #contents.ytd-rich-grid-renderer,
+html[data-nofyp-yt_home] ytd-browse[page-subtype="home"] ytd-feed-filter-chip-bar-renderer,
+html[data-nofyp-yt_home] div#home-page-skeleton {
+  display: none !important;
+}
+
+/* Shorts */
+html[data-nofyp-yt_shorts] ytd-reel-shelf-renderer,
+html[data-nofyp-yt_shorts] ytd-rich-shelf-renderer[is-shorts],
+html[data-nofyp-yt_shorts] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-nofyp-yt_shorts] grid-shelf-view-model,
+html[data-nofyp-yt_shorts] ytm-shorts-lockup-view-model,
+html[data-nofyp-yt_shorts] ytd-video-renderer:has(a[href^="/shorts/"]),
+html[data-nofyp-yt_shorts] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
+html[data-nofyp-yt_shorts] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+html[data-nofyp-yt_shorts] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-nofyp-yt_shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-nofyp-yt_shorts] yt-tab-shape[tab-title="Shorts"],
+html[data-nofyp-yt_shorts] yt-chip-cloud-chip-renderer:has([title="Shorts"]),
+html[data-nofyp-yt_shorts] ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
+  display: none !important;
+}
+
+/* Recommendations beside / under the video */
+html[data-nofyp-yt_related] #related,
+html[data-nofyp-yt_related] #items.ytd-watch-next-secondary-results-renderer,
+html[data-nofyp-yt_related] .ytd-watch-grid > #contents,
+html[data-nofyp-yt_related] ytm-item-section-renderer[section-identifier="related-items"] {
+  display: none !important;
+}
+
+/* End screen, cards, pause overlay */
+html[data-nofyp-yt_endscreen] .html5-endscreen,
+html[data-nofyp-yt_endscreen] .ytp-endscreen-content,
+html[data-nofyp-yt_endscreen] .ytp-fullscreen-grid,
+html[data-nofyp-yt_endscreen] .ytp-ce-element,
+html[data-nofyp-yt_endscreen] .ytp-cards-teaser,
+html[data-nofyp-yt_endscreen] .ytp-pause-overlay,
+html[data-nofyp-yt_endscreen] .ytp-suggested-action,
+html[data-nofyp-yt_endscreen] .ytp-autonav-endscreen-countdown-overlay {
+  display: none !important;
+}
+
+/* Explore / Trending in the side menu */
+html[data-nofyp-yt_explore] ytd-guide-section-renderer:has(a[href^="/feed/trending"]),
+html[data-nofyp-yt_explore] ytd-guide-section-renderer:has(a[href^="/feed/explore"]),
+html[data-nofyp-yt_explore] ytd-guide-section-renderer:has(a[href^="/feed/storefront"]),
+html[data-nofyp-yt_explore] ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
+html[data-nofyp-yt_explore] ytd-guide-entry-renderer:has(a[href^="/gaming"]) {
+  display: none !important;
+}
+
+/* Search result filler shelves */
+html[data-nofyp-yt_search_junk] ytd-search ytd-shelf-renderer,
+html[data-nofyp-yt_search_junk] ytd-search ytd-horizontal-card-list-renderer,
+html[data-nofyp-yt_search_junk] ytd-search ytd-reel-shelf-renderer,
+html[data-nofyp-yt_search_junk] ytd-search grid-shelf-view-model {
+  display: none !important;
+}
+
+/* Comments */
+html[data-nofyp-yt_comments] ytd-comments#comments,
+html[data-nofyp-yt_comments] #comment-teaser,
+html[data-nofyp-yt_comments] ytm-comment-section-renderer {
+  display: none !important;
+}
+
+/* ===== TikTok ===== */
+
+html[data-nofyp-tt_fyp] [data-e2e="nav-foryou"],
+html[data-nofyp-tt_fyp] a[href="/foryou"],
+html[data-nofyp-tt_explore] [data-e2e="nav-explore"],
+html[data-nofyp-tt_explore] a[href="/explore"],
+html[data-nofyp-tt_live] [data-e2e="nav-live"],
+html[data-nofyp-tt_live] a[href="/live"],
+html[data-nofyp-tt_following] [data-e2e="nav-following"],
+html[data-nofyp-tt_following] a[href="/following"] {
+  display: none !important;
+}
+
+/* "You may like" / related videos on a video page */
+html[data-nofyp-tt_related] [data-e2e="related-video-list"],
+html[data-nofyp-tt_related] [data-e2e="browse-related-video"],
+html[data-nofyp-tt_related] [class*="DivVideoListContainer"]:has([data-e2e*="related"]),
+html[data-nofyp-tt_related] [data-e2e="search-recommend"],
+html[data-nofyp-tt_related] [data-e2e="search-others-searched"] {
+  display: none !important;
+}
+
+/* ===== Reddit ===== */
+
+/* Feed links in the left menu */
+html[data-nofyp-rd_nav] #left-sidebar a[href="/"],
+html[data-nofyp-rd_nav] #left-sidebar a[href="/?feed=home"],
+html[data-nofyp-rd_nav] #left-sidebar a[href^="/r/popular"],
+html[data-nofyp-rd_nav] #left-sidebar a[href^="/r/all"],
+html[data-nofyp-rd_nav] #left-sidebar a[href^="/explore"],
+html[data-nofyp-rd_nav] #left-sidebar a[href^="/news"],
+html[data-nofyp-rd_nav] #sr-header-area a[href$="/r/popular/"],
+html[data-nofyp-rd_nav] #sr-header-area a[href$="/r/all"] {
+  display: none !important;
+}
+
+/* Related / recommended posts on post pages */
+html[data-nofyp-rd_related] shreddit-post-recommendations,
+html[data-nofyp-rd_related] faceplate-partial[src*="recommend"],
+html[data-nofyp-rd_related] faceplate-partial[src*="related"],
+html[data-nofyp-rd_related] faceplate-partial[src*="more-posts"],
+html[data-nofyp-rd_related] [id^="pdp-right-rail"] faceplate-partial[src*="post"],
+html[data-nofyp-rd_related] aside[aria-label*="Related"] {
+  display: none !important;
+}
+
+/* Trending searches in the search dropdown */
+html[data-nofyp-rd_trending] [id*="trending"],
+html[data-nofyp-rd_trending] faceplate-partial[src*="trending"],
+html[data-nofyp-rd_trending] search-dynamic-id-cache-controller faceplate-partial[src*="trending"] {
+  display: none !important;
+}
+
+/* ===== Instagram ===== */
+
+/* Home feed: content.js tags suggested posts, and the wrapper around all posts
+   (not the stories tray) for when the whole feed is off */
+html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-hidden],
+html[data-nofyp-ig_feed_all][data-nofyp-ig-home] main article,
+html[data-nofyp-ig_suggested][data-nofyp-ig-home] main article[data-nofyp-suggested] {
+  display: none !important;
+}
+
+html[data-nofyp-ig_reels] a[href="/reels/"],
+html[data-nofyp-ig_explore] a[href="/explore/"] {
+  display: none !important;
+}
+
+/* ===== X / Twitter ===== */
+
+html[data-nofyp-x_foryou] [data-nofyp-hidden] {
+  display: none !important;
+}
+
+html[data-nofyp-x_trends] [data-testid="sidebarColumn"] section:has([data-testid="trend"]),
+html[data-nofyp-x_trends] [aria-label="Timeline: Trending now"],
+html[data-nofyp-x_trends] [aria-label="Timeline: Explore"] {
+  display: none !important;
+}
+
+html[data-nofyp-x_suggestions] [data-testid="sidebarColumn"] aside:has([data-testid="UserCell"]),
+html[data-nofyp-x_suggestions] aside[aria-label="Who to follow"] {
+  display: none !important;
+}
+
+html[data-nofyp-x_explore] a[data-testid="AppTabBar_Explore_Link"],
+html[data-nofyp-x_explore] nav a[href="/explore"] {
+  display: none !important;
+}
+
+/* ===== Twitch ===== */
+
+/* Side menu: keep only the channels you follow */
+html[data-nofyp-tw_recommended] nav[aria-label="Left Navigation"] [role="group"]:not([aria-label="Followed Channels"]) {
+  display: none !important;
+}
+
+html[data-nofyp-tw_browse] a[data-a-target="browse-link"] {
+  display: none !important;
+}
+
+/* ===== Facebook ===== */
+
+html[data-nofyp-fb_reels] [role="banner"] a[href*="/watch"],
+html[data-nofyp-fb_reels] [role="banner"] a[href*="/reel"],
+html[data-nofyp-fb_reels] [role="navigation"] a[href*="/watch"],
+html[data-nofyp-fb_reels] [role="navigation"] a[href*="/reel"] {
+  display: none !important;
+}
