@@ -280,18 +280,39 @@
   }
 
   // Posts from accounts you follow have no Follow button. Suggested posts have one
-  // plus a "Suggested for you" label; ads say "Sponsored". Re-checked every tick
-  // because a post's header can render after the post itself.
+  // plus a "Suggested for you" label; ads say "Sponsored". A post's header can render
+  // after the post itself, so an untagged post is re-checked every tick for a few
+  // seconds after it first appears, then every 2s (a slow header still gets caught).
+  // A tagged post stays tagged. Most ticks only touch posts that just loaded, so the
+  // cost tracks new posts, not how far you've scrolled.
+  const POST_SETTLE_MS = 5000;
+  const SETTLED_RECHECK_MS = 2000;
+  const postFirstSeen = new WeakMap();
+  let lastSettledCheck = 0;
+  const SUGGESTED_HINT = /Follow|Suggested for you|Sponsored/;
+
+  function isSuggested(post) {
+    // One string read rules out most posts before walking their elements.
+    if (!SUGGESTED_HINT.test(post.textContent)) return false;
+    for (const b of post.querySelectorAll('button, [role="button"]')) {
+      if (b.textContent.trim() === "Follow") return true;
+    }
+    for (const e of post.querySelectorAll("span, a, div")) {
+      if (e.children.length === 0 && /^(Suggested for you|Sponsored)$/.test(e.textContent.trim())) return true;
+    }
+    return false;
+  }
+
   function tagSuggestedPosts() {
     if (!on("ig_suggested")) return;
-    for (const post of document.querySelectorAll("main article")) {
-      const hasFollow = [...post.querySelectorAll('button, [role="button"]')].some(
-        (b) => b.textContent.trim() === "Follow",
-      );
-      const labelled = [...post.querySelectorAll("span, a, div")].some(
-        (e) => e.children.length === 0 && /^(Suggested for you|Sponsored)$/.test(e.textContent.trim()),
-      );
-      post.toggleAttribute("data-nofyp-suggested", hasFollow || labelled);
+    const now = Date.now();
+    const recheckSettled = now - lastSettledCheck >= SETTLED_RECHECK_MS;
+    if (recheckSettled) lastSettledCheck = now;
+    for (const post of document.querySelectorAll("main article:not([data-nofyp-suggested])")) {
+      let seen = postFirstSeen.get(post);
+      if (seen === undefined) postFirstSeen.set(post, (seen = now));
+      if (now - seen > POST_SETTLE_MS && !recheckSettled) continue;
+      if (isSuggested(post)) post.setAttribute("data-nofyp-suggested", "");
     }
   }
 
