@@ -29,7 +29,7 @@ const NOFYP_DEFAULTS = {
   ig_reels: true,
   ig_explore: true,
 
-  x_foryou: true,
+  x_foryou: false,
   x_trends: true,
   x_suggestions: true,
   x_explore: true,
