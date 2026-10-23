@@ -251,10 +251,6 @@
     if (overlay && site !== "yt") {
       document.querySelectorAll("video").forEach((v) => v.paused || v.pause());
     }
-    if (site === "ig" && location.pathname === "/") {
-      hideInstagramFeed();
-      tagSuggestedPosts();
-    }
     if (site === "x") forceFollowingTab();
     if (site === "yt" && on("yt_autoplay")) {
       const toggle = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
@@ -262,37 +258,89 @@
     }
   }
 
-  // Instagram's home page has the stories tray and the post feed side by side in
-  // the DOM with obfuscated classes. Hide the outermost wrapper around the posts
-  // that doesn't also contain the stories tray.
-  function hideInstagramFeed() {
-    if (!on("ig_feed_all")) return;
-    const stories = document.querySelector("main ul");
-    // Posts used to be <article>s; now they're plain divs, so also find them by their buttons.
-    const post = document.querySelector(
-      ':is(main article, main svg[aria-label="Like"], main svg[aria-label="Unlike"], main svg[aria-label="Comment"]):not([data-nofyp-hidden] *)',
-    );
-    if (!stories || !post) return;
-    if (stories.contains(post)) return;
-    let feed = post;
-    while (feed.parentElement && !feed.parentElement.contains(stories)) feed = feed.parentElement;
-    if (feed.parentElement) feed.setAttribute("data-nofyp-hidden", "");
+  // ---- Instagram home feed ----
+  //
+  // One question every Instagram rule asks: "which elements are posts?" Posts
+  // are <article>s today (checked live 2026-10-23) but the tag has changed
+  // before and classes are obfuscated; every post has exactly one action bar
+  // with a Comment button. A post is
+  // the largest element around one Comment button that holds no other post's,
+  // so it is the feed's own item wrapper, whatever tag it uses.
+  const IG_POST_MARK = 'svg[aria-label="Comment"]';
+
+  // Returns { list, posts }: the element the posts sit in, and the posts.
+  // Needs two posts on the page to tell a post from the feed around it.
+  function igFeed() {
+    const scope = document.querySelector("main");
+    const marks = scope ? [...scope.querySelectorAll(IG_POST_MARK)] : [];
+    if (marks.length < 2) return null;
+    const posts = new Set();
+    for (const mark of marks) {
+      let el = mark;
+      while (el.parentElement && el.parentElement !== scope && el.parentElement.querySelectorAll(IG_POST_MARK).length === 1) el = el.parentElement;
+      if (el.parentElement === scope) continue;
+      posts.add(el);
+    }
+    const list = posts.values().next().value?.parentElement;
+    return list ? { list, posts: [...posts] } : null;
   }
 
-  // Posts from accounts you follow have no Follow button. Suggested posts have one
-  // plus a "Suggested for you" label; ads say "Sponsored". Re-checked every tick
-  // because a post's header can render after the post itself.
-  function tagSuggestedPosts() {
-    if (!on("ig_suggested")) return;
-    for (const post of document.querySelectorAll("main article")) {
-      const hasFollow = [...post.querySelectorAll('button, [role="button"]')].some(
-        (b) => b.textContent.trim() === "Follow",
-      );
-      const labelled = [...post.querySelectorAll("span, a, div")].some(
-        (e) => e.children.length === 0 && /^(Suggested for you|Sponsored)$/.test(e.textContent.trim()),
-      );
-      post.toggleAttribute("data-nofyp-suggested", hasFollow || labelled);
+  const leafText = (root, re) =>
+    [...root.querySelectorAll("span, a, div, h2, h3")].find(
+      (e) => e.children.length === 0 && re.test(e.textContent.trim()),
+    );
+
+  // Posts from accounts you follow have no Follow button. Suggested posts have
+  // one plus a "Suggested for you" label; ads say "Sponsored".
+  const isSuggested = (post) =>
+    [...post.querySelectorAll('button, [role="button"]')].some((b) => b.textContent.trim() === "Follow") ||
+    !!leafText(post, /^(Suggested for you|Sponsored)$/);
+
+  // Tags only; content.css decides what is hidden from the option attributes on
+  // <html>, so toggling an option never needs a rescan.
+  //  - data-nofyp-ig-post / -suggested on each post
+  //  - data-nofyp-ig-feed on the element holding the posts ("Entire home feed")
+  //  - data-nofyp-ig-end on the "You're all caught up" block: everything after
+  //    it is suggested posts plus the loader that fetches more of them
+  // Hiding posts while the loader stays on screen makes Instagram fetch the
+  // next batch forever, so whatever hides the posts also hides what follows.
+  function tagInstagramFeed() {
+    const feed = igFeed();
+    if (!feed) return;
+    if (!feed.list.hasAttribute("data-nofyp-ig-feed")) {
+      document.querySelectorAll("[data-nofyp-ig-feed]").forEach((e) => e.removeAttribute("data-nofyp-ig-feed"));
+      feed.list.setAttribute("data-nofyp-ig-feed", "");
     }
+    for (const post of feed.posts) {
+      if (!post.hasAttribute("data-nofyp-ig-post")) post.setAttribute("data-nofyp-ig-post", "");
+      // Re-checked until it matches: a post's header can render after the post.
+      if (!post.hasAttribute("data-nofyp-suggested") && isSuggested(post)) post.setAttribute("data-nofyp-suggested", "");
+    }
+    if (document.querySelector("main [data-nofyp-ig-end]")) return;
+    const caughtUp = leafText(feed.list.parentElement || feed.list, /^You['’]re all caught up$/);
+    if (caughtUp) {
+      // Climb to the item level of the feed: the highest block with no post in it.
+      let end = caughtUp;
+      while (end.parentElement && !end.parentElement.querySelector(IG_POST_MARK)) end = end.parentElement;
+      if (!end.hasAttribute("data-nofyp-ig-end")) end.setAttribute("data-nofyp-ig-end", "");
+    }
+  }
+
+  // Tag posts before they are drawn. A poll lets each post render and get
+  // measured at full height, then collapses it, so the feed jumps under the
+  // reader every time Instagram re-renders a post. A MutationObserver plus one
+  // animation frame runs after Instagram's DOM change and before the paint.
+  function watchInstagramFeed() {
+    let queued = false;
+    const run = () => {
+      queued = false;
+      if (location.pathname === "/") tagInstagramFeed();
+    };
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(run);
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // X remembers the last tab you picked, so switching to Following once usually sticks.
@@ -311,6 +359,7 @@
     settings = { ...NOFYP_DEFAULTS, ...stored };
     apply();
     setInterval(tick, 250);
+    if (site === "ig") watchInstagramFeed();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {

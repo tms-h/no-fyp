@@ -206,12 +206,33 @@ html[data-nofyp-rd_trending] search-dynamic-id-cache-controller faceplate-partia
 
 /* ===== Instagram ===== */
 
-/* Home feed: content.js tags suggested posts, and the wrapper around all posts
-   (not the stories tray) for when the whole feed is off */
-html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-hidden],
-html[data-nofyp-ig_feed_all][data-nofyp-ig-home] main article,
-html[data-nofyp-ig_suggested][data-nofyp-ig-home] main article[data-nofyp-suggested] {
+/* Home feed. content.js tags posts (data-nofyp-ig-post), the element holding
+   them (data-nofyp-ig-feed) and the "You're all caught up" block
+   (data-nofyp-ig-end). */
+
+/* Whole feed off, or everything after "caught up" (only suggested posts plus
+   the loader that fetches more): gone, loader included, so nothing more loads. */
+html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-ig-feed],
+html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-ig-feed] ~ *,
+html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-end] ~ *,
+html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-feed]:has([data-nofyp-ig-end]) ~ * {
   display: none !important;
+}
+
+/* A single suggested post inside the live feed is squashed to an invisible
+   1px box, never display:none. Instagram's feed is a virtual list that tracks
+   which posts are on screen; a post with no box is never "on screen", so with
+   display:none the feed stopped loading, other posts lost their photos and the
+   page could not scroll past ~400px (seen live 2026-10-23). */
+html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-post][data-nofyp-suggested] {
+  display: block !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
 }
 
 html[data-nofyp-ig_reels] a[href="/reels/"],
