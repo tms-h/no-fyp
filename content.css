@@ -206,25 +206,53 @@ html[data-nofyp-rd_trending] search-dynamic-id-cache-controller faceplate-partia
 
 /* ===== Instagram ===== */
 
-/* Home feed. content.js tags posts (data-nofyp-ig-post), the element holding
-   them (data-nofyp-ig-feed) and the "You're all caught up" block
-   (data-nofyp-ig-end). */
+/* Home feed. content.js sets data-nofyp-ig-view on <html> ("stories" on plain
+   "/", "picked" on the Following/Favorites feeds) and tags posts
+   (data-nofyp-ig-post), the element holding them (data-nofyp-ig-feed) and our
+   "Posts from people you follow" link (data-nofyp-ig-link). */
 
-/* Whole feed off, or everything after "caught up" (only suggested posts plus
-   the loader that fetches more): gone, loader included, so nothing more loads. */
-html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-ig-feed],
-html[data-nofyp-ig_feed_all][data-nofyp-ig-home] [data-nofyp-ig-feed] ~ *,
-html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-end] ~ *,
-html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-feed]:has([data-nofyp-ig-end]) ~ * {
+/* Stories view, or no posts at all: the posts and everything after them go,
+   loader included, so nothing more loads and the page doesn't scroll. The
+   loader sits outside the post list's own siblings (seen live 2026-10-23), so
+   it is matched by its role. */
+html[data-nofyp-ig-view="stories"] main [role="progressbar"],
+html[data-nofyp-ig-view="stories"] [data-nofyp-ig-feed],
+html[data-nofyp-ig-view="stories"] [data-nofyp-ig-feed] ~ *,
+html[data-nofyp-ig_feed_all][data-nofyp-ig-view] [data-nofyp-ig-feed],
+html[data-nofyp-ig_feed_all][data-nofyp-ig-view] [data-nofyp-ig-feed] ~ * {
   display: none !important;
 }
 
-/* A single suggested post inside the live feed is squashed to an invisible
-   1px box, never display:none. Instagram's feed is a virtual list that tracks
-   which posts are on screen; a post with no box is never "on screen", so with
-   display:none the feed stopped loading, other posts lost their photos and the
-   page could not scroll past ~400px (seen live 2026-10-23). */
-html[data-nofyp-ig_suggested][data-nofyp-ig-home] [data-nofyp-ig-post][data-nofyp-suggested] {
+/* <main> centres its content vertically, so a stories-only page opened with a
+   screen-high gap above the tray. */
+html[data-nofyp-ig-view="stories"] main {
+  justify-content: flex-start !important;
+}
+
+[data-nofyp-ig-link] {
+  display: block;
+  margin: 16px auto;
+  padding: 12px 20px;
+  width: calc(100% - 32px);
+  max-width: 470px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: rgb(0, 149, 246);
+  color: #fff !important;
+  font: 600 14px/1.3 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none !important;
+}
+[data-nofyp-ig-link]:hover {
+  background: rgb(24, 119, 242);
+}
+
+/* The Following feed had no suggested posts (checked live 2026-10-23). If
+   Instagram starts mixing them in, each is squashed to an invisible 1px box,
+   never display:none: the feed is a virtual list that tracks which posts are
+   on screen, and a post with no box is never "on screen", so display:none
+   stopped the feed loading. */
+html[data-nofyp-ig_suggested][data-nofyp-ig-view="picked"] [data-nofyp-ig-post][data-nofyp-suggested] {
   display: block !important;
   height: 1px !important;
   min-height: 0 !important;

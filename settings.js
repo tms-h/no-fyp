@@ -81,7 +81,7 @@ const NOFYP_OPTIONS = {
   ig: {
     name: "Instagram",
     items: [
-      ["ig_suggested", "Suggested posts & ads", "Home keeps stories and posts from people you follow"],
+      ["ig_suggested", "Suggested posts & ads", "Home keeps stories, plus a link to posts from people you follow, newest first"],
       ["ig_feed_all", "Entire home feed", "Stories only, no posts at all"],
       ["ig_reels", "Reels", "Reels sent in DMs still open"],
       ["ig_explore", "Explore", ""],

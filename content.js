@@ -20,6 +20,7 @@
   let lastHref = null;
 
   const on = (key) => settings.enabled && settings[key];
+  const IG_FOLLOWING = "/?variant=following";
 
   // ---- Which pages are feeds that get replaced entirely ----
 
@@ -94,6 +95,7 @@
       search: null,
       links: () => [
         ["Home (stories)", "/"],
+        ["Following", IG_FOLLOWING],
         ["Messages", "/direct/inbox/"],
         ["Notifications", "/notifications/"],
       ],
@@ -214,7 +216,11 @@
       }
     }
 
-    if (site === "ig") root.toggleAttribute("data-nofyp-ig-home", path === "/");
+    if (site === "ig") {
+      const view = igHomeView();
+      if (view) root.setAttribute("data-nofyp-ig-view", view);
+      else root.removeAttribute("data-nofyp-ig-view");
+    }
 
     const reason = blockedReason(path);
     if (reason) showOverlay(reason);
@@ -296,15 +302,32 @@
     [...post.querySelectorAll('button, [role="button"]')].some((b) => b.textContent.trim() === "Follow") ||
     !!leafText(post, /^(Suggested for you|Sponsored)$/);
 
-  // Tags only; content.css decides what is hidden from the option attributes on
-  // <html>, so toggling an option never needs a rescan.
+  // The one question behind every home-feed rule: "is this the home feed, and
+  // which version?" Instagram has three on "/" (checked live 2026-10-23):
+  //  - plain "/": stories tray, then a mixed feed that is mostly suggested
+  //    posts and ads; filtered, it left one post and a loader that never ended
+  //  - "/?variant=following": only accounts you follow, newest first, no
+  //    suggested posts, no stories tray
+  //  - "/?variant=favorites": the same for your Favorites list
+  // Returns null (not the home feed, or no feed option on), "stories" (plain
+  // "/": keep the stories tray, hide the posts) or "picked" (a feed of
+  // accounts you chose, left as Instagram draws it).
+  function igHomeView() {
+    if (location.pathname !== "/") return null;
+    const variant = new URLSearchParams(location.search).get("variant");
+    if (variant === "following" || variant === "favorites") return "picked";
+    return on("ig_suggested") || on("ig_feed_all") ? "stories" : null;
+  }
+
+  // Tags only; content.css decides what is hidden from the option attributes
+  // and data-nofyp-ig-view on <html>, so toggling an option never needs a rescan.
   //  - data-nofyp-ig-post / -suggested on each post
-  //  - data-nofyp-ig-feed on the element holding the posts ("Entire home feed")
-  //  - data-nofyp-ig-end on the "You're all caught up" block: everything after
-  //    it is suggested posts plus the loader that fetches more of them
-  // Hiding posts while the loader stays on screen makes Instagram fetch the
+  //  - data-nofyp-ig-feed on the element holding the posts
+  //  - data-nofyp-ig-link: our "Posts from people you follow" link, in place
+  //    of the hidden posts on the stories view
+  // Hiding posts while Instagram's loader stays on screen makes it fetch the
   // next batch forever, so whatever hides the posts also hides what follows.
-  function tagInstagramFeed() {
+  function tagInstagramFeed(view) {
     const feed = igFeed();
     if (!feed) return;
     if (!feed.list.hasAttribute("data-nofyp-ig-feed")) {
@@ -316,14 +339,15 @@
       // Re-checked until it matches: a post's header can render after the post.
       if (!post.hasAttribute("data-nofyp-suggested") && isSuggested(post)) post.setAttribute("data-nofyp-suggested", "");
     }
-    if (document.querySelector("main [data-nofyp-ig-end]")) return;
-    const caughtUp = leafText(feed.list.parentElement || feed.list, /^You['’]re all caught up$/);
-    if (caughtUp) {
-      // Climb to the item level of the feed: the highest block with no post in it.
-      let end = caughtUp;
-      while (end.parentElement && !end.parentElement.querySelector(IG_POST_MARK)) end = end.parentElement;
-      if (!end.hasAttribute("data-nofyp-ig-end")) end.setAttribute("data-nofyp-ig-end", "");
-    }
+    const link = document.querySelector("[data-nofyp-ig-link]");
+    if (view !== "stories" || on("ig_feed_all")) return link?.remove();
+    if (link && link.nextElementSibling === feed.list) return;
+    link?.remove();
+    const a = document.createElement("a");
+    a.href = IG_FOLLOWING;
+    a.textContent = "Posts from people you follow";
+    a.setAttribute("data-nofyp-ig-link", "");
+    feed.list.before(a);
   }
 
   // Tag posts before they are drawn. A poll lets each post render and get
@@ -334,7 +358,9 @@
     let queued = false;
     const run = () => {
       queued = false;
-      if (location.pathname === "/") tagInstagramFeed();
+      const view = igHomeView();
+      if (view) tagInstagramFeed(view);
+      else document.querySelector("[data-nofyp-ig-link]")?.remove();
     };
     new MutationObserver(() => {
       if (queued) return;
