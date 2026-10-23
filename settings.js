@@ -99,7 +99,7 @@ const NOFYP_OPTIONS = {
   li: {
     name: "LinkedIn",
     items: [
-      ["li_feed", "Home feed", "Messages, jobs and profiles still work"],
+      ["li_feed", "Home feed", "Opens your profile instead"],
     ],
   },
   tw: {
@@ -113,7 +113,7 @@ const NOFYP_OPTIONS = {
   fb: {
     name: "Facebook",
     items: [
-      ["fb_feed", "News feed", "Messages, groups and Marketplace still work"],
+      ["fb_feed", "News feed", "Opens Messages instead"],
       ["fb_reels", "Reels & Watch", ""],
     ],
   },

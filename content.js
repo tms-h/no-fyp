@@ -61,6 +61,12 @@
     return null;
   }
 
+  function feedRedirect(path) {
+    if (site === "li" && on("li_feed") && /^\/feed\/?$/.test(path)) return "/in/me/";
+    if (site === "fb" && on("fb_feed") && /^\/(home\.php)?$/.test(path)) return "/messages/";
+    return null;
+  }
+
   const SITE_INFO = {
     yt: {
       name: "YouTube",
@@ -220,6 +226,13 @@
       const view = igHomeView();
       if (view) root.setAttribute("data-nofyp-ig-view", view);
       else root.removeAttribute("data-nofyp-ig-view");
+    }
+
+    // Feeds with one obvious place you meant to go skip the overlay.
+    const target = feedRedirect(path);
+    if (target) {
+      location.replace(target);
+      return;
     }
 
     const reason = blockedReason(path);
