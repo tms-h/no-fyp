@@ -42,6 +42,8 @@ const NOFYP_DEFAULTS = {
 
   fb_feed: true,
   fb_reels: true,
+
+  cc_ranked: true,
 };
 
 const NOFYP_OPTIONS = {
@@ -115,6 +117,12 @@ const NOFYP_OPTIONS = {
     items: [
       ["fb_feed", "News feed", "Opens Messages instead"],
       ["fb_reels", "Reels & Watch", ""],
+    ],
+  },
+  cc: {
+    name: "Chess.com",
+    items: [
+      ["cc_ranked", "Ranked games", "Blocks Play Online, Daily and Tournaments; bots, friends and puzzles still work"],
     ],
   },
 };

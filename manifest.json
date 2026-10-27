@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "No FYP",
   "short_name": "No FYP",
-  "version": "1.2.0",
-  "description": "Removes For You pages, recommendations and Shorts from YouTube, TikTok, Reddit, Instagram, X, LinkedIn, Twitch and Facebook.",
+  "version": "1.3.0",
+  "description": "Removes For You pages, recommendations and Shorts from YouTube, TikTok, Reddit, Instagram, X, LinkedIn, Twitch and Facebook, and ranked games from Chess.com.",
   "permissions": ["storage"],
   "host_permissions": [
     "https://www.youtube.com/*",
@@ -16,7 +16,8 @@
     "https://twitter.com/*",
     "https://www.linkedin.com/*",
     "https://www.twitch.tv/*",
-    "https://www.facebook.com/*"
+    "https://www.facebook.com/*",
+    "https://www.chess.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -47,7 +48,8 @@
         "https://twitter.com/*",
         "https://www.linkedin.com/*",
         "https://www.twitch.tv/*",
-        "https://www.facebook.com/*"
+        "https://www.facebook.com/*",
+        "https://www.chess.com/*"
       ],
       "js": ["settings.js", "content.js"],
       "css": ["content.css"],

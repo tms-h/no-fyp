@@ -32,6 +32,7 @@ const DOMAINS = {
   li: ["linkedin.com"],
   tw: ["twitch.tv"],
   fb: ["facebook.com"],
+  cc: ["chess.com"],
 };
 
 function siteOf(url) {

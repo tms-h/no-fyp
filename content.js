@@ -13,6 +13,7 @@
     "linkedin.com": "li",
     "twitch.tv": "tw",
     "facebook.com": "fb",
+    "chess.com": "cc",
   };
   const site = Object.entries(SITES).find(([domain]) => host === domain || host.endsWith("." + domain))[1];
   const root = document.documentElement;
@@ -53,6 +54,11 @@
     if (site === "fb") {
       if (on("fb_feed") && /^\/(home\.php)?$/.test(path)) return "Feed hidden";
       if (on("fb_reels") && /^\/(reels?|watch)(\/|$)/.test(path)) return "Reels & Watch hidden";
+    }
+    if (site === "cc") {
+      // Every game started from these pages is rated. Friend challenges live
+      // under /play/online/friend and stay open.
+      if (on("cc_ranked") && /^\/(play\/(online|daily|arena)|live|daily|tournaments?)(\/|$)/.test(path) && !/^\/play\/online\/friend(\/|$)/.test(path)) return "Ranked games blocked";
     }
     if (site === "rd") {
       if (on("rd_home") && /^\/(best|hot|new|top|rising)?\/?$/.test(path)) return "Home feed hidden";
@@ -141,6 +147,16 @@
         ["Groups", "/groups/joins/"],
         ["Marketplace", "/marketplace/"],
         ["Profile", "/me/"],
+      ],
+    },
+    cc: {
+      name: "Chess.com",
+      search: null,
+      links: () => [
+        ["Play bots", "/play/computer"],
+        ["Play a friend", "/play/online/friend"],
+        ["Puzzles", "/puzzles"],
+        ["Game history", "/games/archive"],
       ],
     },
   };
