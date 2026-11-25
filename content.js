@@ -2,26 +2,30 @@
   if (window.top !== window || document.documentElement.dataset.nofypRunning) return;
   document.documentElement.dataset.nofypRunning = "1";
 
-  const host = location.hostname;
-  const SITES = {
-    "youtube.com": "yt",
-    "tiktok.com": "tt",
-    "reddit.com": "rd",
-    "instagram.com": "ig",
-    "x.com": "x",
-    "twitter.com": "x",
-    "linkedin.com": "li",
-    "twitch.tv": "tw",
-    "facebook.com": "fb",
-    "chess.com": "cc",
-  };
-  const site = Object.entries(SITES).find(([domain]) => host === domain || host.endsWith("." + domain))[1];
+  const site = nofypSiteOfHost(location.hostname);
+  if (!site) return;
   const root = document.documentElement;
   let settings = { ...NOFYP_DEFAULTS };
   let lastHref = null;
+  let redirecting = false;
 
   const on = (key) => settings.enabled && settings[key];
   const IG_FOLLOWING = "/?variant=following";
+
+  function enforceDaytimeBlock() {
+    if (!nofypIsDaytimeBlocked(settings)) {
+      root.removeAttribute("data-nofyp-daytime");
+      return false;
+    }
+    root.setAttribute("data-nofyp-daytime", "");
+    document.querySelectorAll("video, audio").forEach((m) => m.paused || m.pause());
+    if (!redirecting) {
+      redirecting = true;
+      chrome.runtime.sendMessage({ type: "sync" }).catch(() => {});
+      location.replace(nofypBlockedPageUrl(location.href));
+    }
+    return true;
+  }
 
   // ---- Which pages are feeds that get replaced entirely ----
 
@@ -267,6 +271,7 @@
   }
 
   function apply() {
+    if (enforceDaytimeBlock()) return;
     applyAttributes();
     lastHref = location.href;
     route();
@@ -275,6 +280,7 @@
   // ---- Things CSS can't do ----
 
   function tick() {
+    if (enforceDaytimeBlock()) return;
     if (location.href !== lastHref) {
       lastHref = location.href;
       route();
@@ -409,6 +415,10 @@
     (forYou.closest('[role="presentation"]') || forYou).setAttribute("data-nofyp-hidden", "");
     if (forYou.getAttribute("aria-selected") === "true") following.click();
   }
+
+  window.addEventListener("pageshow", () => {
+    enforceDaytimeBlock();
+  });
 
   chrome.storage.sync.get(NOFYP_DEFAULTS, (stored) => {
     settings = { ...NOFYP_DEFAULTS, ...stored };

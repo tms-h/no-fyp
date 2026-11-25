@@ -1,3 +1,15 @@
+/* ===== Daytime full-site block fallback (before redirect completes) ===== */
+
+html[data-nofyp-daytime],
+html[data-nofyp-daytime] body {
+  background: #0f0f10 !important;
+  overflow: hidden !important;
+}
+
+html[data-nofyp-daytime] body > * {
+  visibility: hidden !important;
+}
+
 /* ===== Overlay that replaces blocked feeds ===== */
 
 html[data-nofyp-blocked],

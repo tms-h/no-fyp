@@ -24,6 +24,19 @@ header {
 .brand { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 main { padding: 6px 0; }
 body.off main { opacity: 0.4; pointer-events: none; }
+#schedule {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+#schedule .row {
+  padding: 8px 16px;
+}
+#schedule .label {
+  font-weight: 600;
+}
+#schedule .hint.active {
+  color: var(--accent);
+}
 details { border-bottom: 1px solid var(--line); }
 summary {
   display: flex;

@@ -1,7 +1,28 @@
-// Shared between the content script and the popup.
+// Shared between the service worker, content script, popup and blocked page.
 // Keys are prefixed by site: yt = YouTube, tt = TikTok, rd = Reddit, ig = Instagram.
+const NOFYP_DAYTIME_START = 8; // 8:00 AM local time
+const NOFYP_DAYTIME_END = 18;  // 6:00 PM local time
+
+const NOFYP_DOMAINS = {
+  "youtube.com": "yt",
+  "youtu.be": "yt",
+  "tiktok.com": "tt",
+  "reddit.com": "rd",
+  "instagram.com": "ig",
+  "x.com": "x",
+  "twitter.com": "x",
+  "linkedin.com": "li",
+  "twitch.tv": "tw",
+  "facebook.com": "fb",
+  "chess.com": "cc",
+};
+
+const NOFYP_BLOCKED_DOMAINS = Object.keys(NOFYP_DOMAINS);
+const NOFYP_BLOCKED_PATTERNS = NOFYP_BLOCKED_DOMAINS.map((d) => `*://*.${d}/*`);
+
 const NOFYP_DEFAULTS = {
   enabled: true,
+  daytime_block: true,
 
   yt_home: true,
   yt_shorts: true,
@@ -126,3 +147,78 @@ const NOFYP_OPTIONS = {
     ],
   },
 };
+
+function nofypSiteOfHost(host) {
+  if (!host) return null;
+  const h = host.toLowerCase();
+  for (const [domain, id] of Object.entries(NOFYP_DOMAINS)) {
+    if (h === domain || h.endsWith("." + domain)) return id;
+  }
+  return null;
+}
+
+function nofypSiteOfUrl(url) {
+  try {
+    return nofypSiteOfHost(new URL(url).hostname);
+  } catch {
+    return null;
+  }
+}
+
+function nofypIsDaytimeWindow(now = new Date()) {
+  const h = now.getHours();
+  return h >= NOFYP_DAYTIME_START && h < NOFYP_DAYTIME_END;
+}
+
+function nofypIsDaytimeBlocked(settings, now = new Date()) {
+  return Boolean(settings.enabled && settings.daytime_block && nofypIsDaytimeWindow(now));
+}
+
+function nofypNextBoundary(now = new Date()) {
+  const h = now.getHours();
+  const target = new Date(now);
+  target.setMinutes(0, 0, 0);
+  if (h < NOFYP_DAYTIME_START) {
+    target.setHours(NOFYP_DAYTIME_START);
+  } else if (h < NOFYP_DAYTIME_END) {
+    target.setHours(NOFYP_DAYTIME_END);
+  } else {
+    target.setDate(target.getDate() + 1);
+    target.setHours(NOFYP_DAYTIME_START);
+  }
+  return target;
+}
+
+function nofypBlockedPageUrl(originalUrl) {
+  const base = chrome.runtime.getURL("blocked.html");
+  return originalUrl ? `${base}#${originalUrl}` : base;
+}
+
+function nofypParseBlockedTarget(hash) {
+  const raw = (hash || "").replace(/^#/, "");
+  if (!raw) return null;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  const site = nofypSiteOfHost(parsed.hostname);
+  if (!site) return null;
+  return {
+    url: parsed.href,
+    site,
+    siteName: NOFYP_OPTIONS[site]?.name || parsed.hostname,
+  };
+}
+
+function nofypFormatRemaining(ms) {
+  const totalMinutes = Math.max(0, Math.ceil(ms / 60000));
+  if (totalMinutes < 1) return "less than a minute";
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hours === 0) return `in ${mins}m`;
+  if (mins === 0) return `in ${hours}h`;
+  return `in ${hours}h ${mins}m`;
+}

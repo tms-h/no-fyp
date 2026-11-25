@@ -1,7 +1,8 @@
+const scheduleEl = document.getElementById("schedule");
 const sections = document.getElementById("sections");
 const master = document.getElementById("enabled");
 
-function toggle(key, checked) {
+function toggle(key, checked, onChange) {
   const label = document.createElement("label");
   label.className = "switch";
   const input = document.createElement("input");
@@ -9,7 +10,8 @@ function toggle(key, checked) {
   input.checked = checked;
   input.addEventListener("change", () => {
     chrome.storage.sync.set({ [key]: input.checked });
-    updateCounts();
+    if (onChange) onChange(input.checked);
+    else updateCounts();
   });
   label.append(input, document.createElement("span"));
   return label;
@@ -23,42 +25,60 @@ function updateCounts() {
   }
 }
 
-const DOMAINS = {
-  yt: ["youtube.com"],
-  tt: ["tiktok.com"],
-  rd: ["reddit.com"],
-  ig: ["instagram.com"],
-  x: ["x.com", "twitter.com"],
-  li: ["linkedin.com"],
-  tw: ["twitch.tv"],
-  fb: ["facebook.com"],
-  cc: ["chess.com"],
-};
-
-function siteOf(url) {
-  let host;
-  try {
-    host = new URL(url).hostname;
-  } catch {
-    return null;
+function siteOfTabUrl(url) {
+  if (!url) return null;
+  if (url.startsWith(chrome.runtime.getURL("blocked.html"))) {
+    const i = url.indexOf("#");
+    return i >= 0 ? nofypParseBlockedTarget(url.slice(i))?.site || null : null;
   }
-  const match = Object.entries(DOMAINS).find(([, domains]) =>
-    domains.some((d) => host === d || host.endsWith("." + d)),
-  );
-  return match ? match[0] : null;
+  return nofypSiteOfUrl(url);
 }
 
 chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-  const current = tab && tab.url ? siteOf(tab.url) : null;
+  const current = tab && tab.url ? siteOfTabUrl(tab.url) : null;
   chrome.storage.sync.get(NOFYP_DEFAULTS, (settings) => render(settings, current));
 });
+
+function renderSchedule(settings) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const text = document.createElement("div");
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = "Block all sites (8 AM – 6 PM)";
+  const hint = document.createElement("div");
+  hint.className = "hint";
+  text.append(label, hint);
+
+  const refreshHint = () => {
+    const activeNow = nofypIsDaytimeBlocked(settings);
+    hint.classList.toggle("active", activeNow);
+    hint.textContent = activeNow
+      ? "Active now · unlocks at 6:00 PM"
+      : "Every day, including weekends";
+  };
+
+  row.append(
+    text,
+    toggle("daytime_block", settings.daytime_block, (checked) => {
+      settings.daytime_block = checked;
+      refreshHint();
+    }),
+  );
+  scheduleEl.appendChild(row);
+  refreshHint();
+  return refreshHint;
+}
 
 function render(settings, current) {
   master.checked = settings.enabled;
   document.body.classList.toggle("off", !settings.enabled);
+  const refreshScheduleHint = renderSchedule(settings);
   master.addEventListener("change", () => {
+    settings.enabled = master.checked;
     chrome.storage.sync.set({ enabled: master.checked });
     document.body.classList.toggle("off", !master.checked);
+    refreshScheduleHint();
   });
 
   // The site you're on goes first and starts open; the rest stay collapsed.
