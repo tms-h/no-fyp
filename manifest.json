@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "No FYP",
   "short_name": "No FYP",
-  "version": "1.4.0",
-  "description": "Blocks YouTube, TikTok, Reddit, Instagram, X, LinkedIn, Twitch, Facebook and Chess.com completely from 8 AM to 6 PM every day, and hides For You feeds the rest of the time.",
+  "version": "1.5.0",
+  "description": "Blocks YouTube, TikTok, Reddit, Instagram, X, LinkedIn, Twitch, Facebook, Chess.com and Discord completely from 8 AM to 6 PM every day, and hides For You feeds the rest of the time.",
   "permissions": ["storage", "declarativeNetRequest", "alarms"],
   "host_permissions": [
     "*://*.youtube.com/*",
@@ -16,7 +16,8 @@
     "*://*.linkedin.com/*",
     "*://*.twitch.tv/*",
     "*://*.facebook.com/*",
-    "*://*.chess.com/*"
+    "*://*.chess.com/*",
+    "*://*.discord.com/*"
   ],
   "background": {
     "service_worker": "background.js"

@@ -82,7 +82,10 @@ function render(settings, current) {
   });
 
   // The site you're on goes first and starts open; the rest stay collapsed.
-  const entries = Object.entries(NOFYP_OPTIONS).sort(([a], [b]) => (b === current) - (a === current));
+  // Sites with no switches (Discord: daytime block only) get no section.
+  const entries = Object.entries(NOFYP_OPTIONS)
+    .filter(([, { items }]) => items.length)
+    .sort(([a], [b]) => (b === current) - (a === current));
   for (const [id, { name, items }] of entries) {
     const details = document.createElement("details");
     details.open = id === current;

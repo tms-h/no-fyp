@@ -5,8 +5,8 @@ TikTok, Reddit, Instagram, X, LinkedIn, Twitch, Facebook and Chess.com ranked
 games. Search, subscriptions, messages and the pages you open on purpose
 still work.
 
-It also blocks all of those sites completely from 8 AM to 6 PM local time,
-every day. You can turn that off in the popup.
+It also blocks all of those sites, plus Discord, completely from 8 AM to 6 PM
+local time, every day. You can turn that off in the popup.
 
 <p>
   <img src="docs/youtube-home.png" width="640" alt="YouTube's home page with the feed replaced by a search box and links">

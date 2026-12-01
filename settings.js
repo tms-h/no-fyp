@@ -15,6 +15,7 @@ const NOFYP_DOMAINS = {
   "twitch.tv": "tw",
   "facebook.com": "fb",
   "chess.com": "cc",
+  "discord.com": "dc", // daytime block only: no feed to hide
 };
 
 const NOFYP_BLOCKED_DOMAINS = Object.keys(NOFYP_DOMAINS);
@@ -146,6 +147,7 @@ const NOFYP_OPTIONS = {
       ["cc_ranked", "Ranked games", "Blocks Play Online, Daily and Tournaments; bots, friends and puzzles still work"],
     ],
   },
+  dc: { name: "Discord", items: [] },
 };
 
 function nofypSiteOfHost(host) {
