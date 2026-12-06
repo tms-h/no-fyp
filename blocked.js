@@ -23,13 +23,17 @@
   }
 
   function render(allowAutoRedirect) {
-    const blocked = nofypIsDaytimeBlocked(settings);
+    const blocked = nofypIsScheduleBlocked(settings);
+    const schedule = nofypDescribeSchedule(settings);
     if (blocked) {
       document.title = siteName ? `${siteName} blocked — No FYP` : "Blocked — No FYP";
       titleEl.textContent = siteName ? `${siteName} is blocked` : "Site blocked";
-      subEl.textContent = "Blocked every day from 8:00 AM to 6:00 PM.";
-      const remaining = nofypNextBoundary(new Date()).getTime() - Date.now();
-      statusEl.textContent = `Unlocks at 6:00 PM (${nofypFormatRemaining(remaining)})`;
+      subEl.textContent = `Blocked ${schedule}.`;
+      const now = new Date();
+      const next = nofypNextScheduleChange(settings, now);
+      statusEl.textContent = next
+        ? `Unlocks at ${nofypFormatWhen(next, now)} (${nofypFormatRemaining(next - now)})`
+        : "Stays blocked until you change the schedule";
       statusEl.hidden = false;
       actionsEl.hidden = true;
       return;
@@ -45,7 +49,7 @@
 
     document.title = siteName ? `${siteName} unblocked — No FYP` : "Unblocked — No FYP";
     titleEl.textContent = siteName ? `${siteName} is unblocked` : "Unblocked";
-    subEl.textContent = "Outside the 8:00 AM – 6:00 PM block window.";
+    subEl.textContent = `Outside the scheduled block (${schedule}).`;
     statusEl.hidden = true;
     if (target) {
       continueEl.href = target.url;

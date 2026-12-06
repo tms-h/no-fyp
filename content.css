@@ -112,9 +112,10 @@ html[data-nofyp-yt_shorts] ytd-video-renderer:has(a[href^="/shorts/"]),
 html[data-nofyp-yt_shorts] ytd-grid-video-renderer:has(a[href^="/shorts/"]),
 html[data-nofyp-yt_shorts] ytd-rich-item-renderer:has(a[href^="/shorts/"]),
 html[data-nofyp-yt_shorts] ytd-guide-entry-renderer:has(a[title="Shorts"]),
-html[data-nofyp-yt_shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html[data-nofyp-yt_shorts] ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+html[data-nofyp-yt_shorts] ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
 html[data-nofyp-yt_shorts] yt-tab-shape[tab-title="Shorts"],
-html[data-nofyp-yt_shorts] yt-chip-cloud-chip-renderer:has([title="Shorts"]),
+html[data-nofyp-yt_shorts] [data-nofyp-shorts-chip],
 html[data-nofyp-yt_shorts] ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
   display: none !important;
 }

@@ -7,6 +7,9 @@ const ALL_RULE_IDS = [RULE_ID_MAIN_FRAME, RULE_ID_SUB_FRAME];
 const ALARM_BOUNDARY = "nofyp-daytime-boundary";
 const ALARM_HEARTBEAT = "nofyp-daytime-heartbeat";
 
+// Settings that change whether the scheduled block is on right now.
+const SCHEDULE_KEYS = ["enabled", "daytime_block", "block_start", "block_end", "block_days"];
+
 function buildBlockRules() {
   return [
     {
@@ -20,6 +23,7 @@ function buildBlockRules() {
       },
       condition: {
         requestDomains: NOFYP_BLOCKED_DOMAINS,
+        excludedRequestDomains: NOFYP_NEVER_BLOCKED_DOMAINS,
         regexFilter: "^.*$",
         resourceTypes: ["main_frame"],
       },
@@ -30,6 +34,7 @@ function buildBlockRules() {
       action: { type: "block" },
       condition: {
         requestDomains: NOFYP_BLOCKED_DOMAINS,
+        excludedRequestDomains: NOFYP_NEVER_BLOCKED_DOMAINS,
         resourceTypes: ["sub_frame"],
       },
     },
@@ -46,10 +51,11 @@ function scheduleSync(forceRefresh = false) {
   return syncChain;
 }
 
-async function ensureAlarms() {
-  const next = nofypNextBoundary(new Date());
-  // Fire 500 ms after the boundary so local time is unambiguously past 08:00 / 18:00.
-  await chrome.alarms.create(ALARM_BOUNDARY, { when: next.getTime() + 500 });
+async function ensureAlarms(settings) {
+  const next = nofypNextScheduleChange(settings, new Date());
+  // Fire 500 ms after the change so local time is clearly past it.
+  if (next) await chrome.alarms.create(ALARM_BOUNDARY, { when: next.getTime() + 500 });
+  else await chrome.alarms.clear(ALARM_BOUNDARY);
   const heartbeat = await chrome.alarms.get(ALARM_HEARTBEAT);
   if (!heartbeat) {
     await chrome.alarms.create(ALARM_HEARTBEAT, { periodInMinutes: 1 });
@@ -60,15 +66,16 @@ async function enforceOpenTabs() {
   const tabs = await chrome.tabs.query({ url: NOFYP_BLOCKED_PATTERNS });
   for (const tab of tabs) {
     if (tab.id == null || !tab.url) continue;
+    if (nofypIsNeverBlocked(new URL(tab.url).hostname)) continue;
     chrome.tabs.update(tab.id, { url: nofypBlockedPageUrl(tab.url) }).catch(() => {});
   }
 }
 
 async function sync(forceRefresh = false) {
-  await ensureAlarms();
   const stored = await chrome.storage.sync.get(NOFYP_DEFAULTS);
   const settings = { ...NOFYP_DEFAULTS, ...stored };
-  const blocked = nofypIsDaytimeBlocked(settings);
+  await ensureAlarms(settings);
+  const blocked = nofypIsScheduleBlocked(settings);
 
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
   const active =
@@ -101,7 +108,7 @@ chrome.alarms.onAlarm.addListener(() => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "sync") return;
-  if ("enabled" in changes || "daytime_block" in changes) {
+  if (SCHEDULE_KEYS.some((key) => key in changes)) {
     scheduleSync(false);
   }
 });

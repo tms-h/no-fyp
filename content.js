@@ -8,12 +8,13 @@
   let settings = { ...NOFYP_DEFAULTS };
   let lastHref = null;
   let redirecting = false;
+  let loaded = false;
 
   const on = (key) => settings.enabled && settings[key];
   const IG_FOLLOWING = "/?variant=following";
 
-  function enforceDaytimeBlock() {
-    if (!nofypIsDaytimeBlocked(settings)) {
+  function enforceScheduleBlock() {
+    if (!nofypIsScheduleBlocked(settings)) {
       root.removeAttribute("data-nofyp-daytime");
       return false;
     }
@@ -271,7 +272,7 @@
   }
 
   function apply() {
-    if (enforceDaytimeBlock()) return;
+    if (enforceScheduleBlock()) return;
     applyAttributes();
     lastHref = location.href;
     route();
@@ -280,7 +281,7 @@
   // ---- Things CSS can't do ----
 
   function tick() {
-    if (enforceDaytimeBlock()) return;
+    if (enforceScheduleBlock()) return;
     if (location.href !== lastHref) {
       lastHref = location.href;
       route();
@@ -293,6 +294,7 @@
       document.querySelectorAll("video").forEach((v) => v.paused || v.pause());
     }
     if (site === "x") forceFollowingTab();
+    if (site === "yt") tagShortsChips();
     if (site === "yt" && on("yt_autoplay")) {
       const toggle = document.querySelector('.ytp-autonav-toggle-button[aria-checked="true"]');
       if (toggle && toggle.offsetParent) toggle.click();
@@ -404,6 +406,17 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
+  // The "Shorts" filter chip on search and home has no attribute that names
+  // it, only its label. Chips are reused for other labels, so re-check each.
+  function tagShortsChips() {
+    for (const chip of document.querySelectorAll("yt-chip-cloud-chip-renderer")) {
+      const isShorts = chip.textContent.trim() === "Shorts";
+      if (isShorts !== chip.hasAttribute("data-nofyp-shorts-chip")) {
+        chip.toggleAttribute("data-nofyp-shorts-chip", isShorts);
+      }
+    }
+  }
+
   // X remembers the last tab you picked, so switching to Following once usually sticks.
   // The For You tab is then hidden (it has no stable attribute, only its label).
   function forceFollowingTab() {
@@ -416,12 +429,15 @@
     if (forYou.getAttribute("aria-selected") === "true") following.click();
   }
 
+  // Back/forward cache restores skip the timer's first run. Before settings
+  // load, the defaults would block even if you turned the block off.
   window.addEventListener("pageshow", () => {
-    enforceDaytimeBlock();
+    if (loaded) enforceScheduleBlock();
   });
 
   chrome.storage.sync.get(NOFYP_DEFAULTS, (stored) => {
     settings = { ...NOFYP_DEFAULTS, ...stored };
+    loaded = true;
     apply();
     setInterval(tick, 250);
     if (site === "ig") watchInstagramFeed();

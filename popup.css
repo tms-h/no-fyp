@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #111113;
   --panel: #19191c;
   --line: #26262b;
@@ -37,6 +38,47 @@ body.off main { opacity: 0.4; pointer-events: none; }
 #schedule .hint.active {
   color: var(--accent);
 }
+.schedule-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 16px 10px;
+}
+.schedule-editor.off { opacity: 0.45; }
+.schedule-editor .times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.schedule-editor input[type="time"] {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.schedule-editor input[type="time"]:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.schedule-editor .days { display: flex; gap: 6px; }
+.schedule-editor .days button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.schedule-editor .days button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.schedule-editor .days button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 details { border-bottom: 1px solid var(--line); }
 summary {
   display: flex;
